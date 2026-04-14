@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliação Prática – Monitoramento de Temperatura Industrial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary:#991b1b; --accent:#ef4444; --cyan:#06b6d4;
+      --green:#059669; --yellow:#d97706; --red:#dc2626;
+      --surface:#f8fafc; --border:#e2e8f0; --text:#1e293b;
+      --muted:#64748b; --mono:'Share Tech Mono',monospace;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.7;padding:30px 20px;max-width:900px;margin:0 auto}
+    .cover{background:linear-gradient(135deg,#7f1d1d,#991b1b,#b91c1c);color:#fff;padding:32px 36px;border-radius:14px;margin-bottom:28px;position:relative;overflow:hidden}
+    .cover::after{content:'🌡️';position:absolute;right:30px;top:20px;font-size:80px;opacity:.15}
+    .badge-aval{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);padding:3px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+    .cover .institution{font-size:11px;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:8px}
+    .cover h1{font-size:26px;font-weight:800;margin-bottom:6px}
+    .cover .subtitle{font-size:14px;opacity:.8;margin-bottom:18px}
+    .cover-meta{display:flex;gap:24px;flex-wrap:wrap;font-size:12px;opacity:.85}
+    .cover-meta span::before{content:'▸ '}
+    section{margin-bottom:28px}
+    h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--primary);border-bottom:2px solid var(--accent);padding-bottom:6px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+    h3{font-size:14px;font-weight:600;color:var(--text);margin:14px 0 8px}
+    p{margin-bottom:10px}
+    ul,ol{padding-left:22px;margin-bottom:10px}
+    li{margin-bottom:4px}
+    .box{border-radius:10px;padding:14px 18px;margin:12px 0;font-size:13px}
+    .box-obj{background:#fff1f2;border-left:4px solid var(--accent)}
+    .box-warn{background:#fefce8;border-left:4px solid var(--yellow)}
+    .box-tip{background:#f0fdf4;border-left:4px solid var(--green)}
+    .box-info{background:#f0f9ff;border-left:4px solid var(--cyan)}
+    .box-aval{background:#fff7ed;border-left:4px solid #ea580c}
+    .box strong{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+    .formula{background:#1e293b;color:#7dd3fc;font-family:var(--mono);font-size:13px;padding:16px 20px;border-radius:10px;margin:12px 0;line-height:2.2}
+    .formula .comment{color:#475569}
+    .formula .hi{color:#fbbf24}
+    table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+    th{background:var(--primary);color:#fff;padding:9px 12px;text-align:left;font-weight:600;font-size:12px}
+    td{padding:8px 12px;border-bottom:1px solid var(--border)}
+    tr:nth-child(even) td{background:#fef2f2}
+    tr:hover td{background:#fff1f2}
+    .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700}
+    .badge-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+    .badge-tsh{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
+    .badge-tshh{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+    pre{background:#0f172a;color:#94a3b8;font-family:var(--mono);font-size:12px;padding:18px;border-radius:10px;overflow-x:auto;margin:12px 0;line-height:1.8}
+    .kw{color:#c084fc} .fn{color:#60a5fa} .st{color:#34d399} .cm{color:#475569} .nm{color:#f59e0b}
+    .pinagem-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+    @media(max-width:600px){.pinagem-grid{grid-template-columns:1fr}}
+    .coleta-table td:first-child{font-family:var(--mono);background:#fef2f2;font-weight:600}
+    .coleta-table td.blank{min-width:80px}
+    .questao{background:#fff;border:2px solid #fca5a5;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+    .questao .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--primary);color:#fff;border-radius:50%;font-size:13px;font-weight:700;margin-right:8px;flex-shrink:0}
+    .questao-header{display:flex;align-items:flex-start;gap:4px;font-weight:600;margin-bottom:10px;font-size:14px}
+    .questao p.enunciado{font-size:13.5px;margin-bottom:6px}
+    .questao .dica{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px}
+    .resposta{border:1px dashed #fca5a5;min-height:60px;border-radius:6px;padding:10px;margin-top:10px;color:var(--muted);font-size:12px}
+    @media print{body{padding:0}.no-print{display:none}section{page-break-inside:avoid}pre{font-size:10px}}
+    footer{text-align:center;margin-top:40px;padding:20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge-aval">⚠ Atividade Avaliativa</div>
+  <p class="institution">Instrumentação Industrial · Avaliação Prática</p>
+  <h1>Monitoramento de Temperatura Industrial</h1>
+  <p class="subtitle">Sensor LM35 (simulado por potenciômetro) + Arduino Uno + LCD 16×2 + LEDs de Alarme</p>
+  <div class="cover-meta">
+    <span>Sensor: LM35 (10 mV/°C)</span>
+    <span>Faixa: 0 a 150 °C</span>
+    <span>TSH: 80 °C | TSHH: 100 °C</span>
+    <span>Plataforma: Arduino + Tinkercad</span>
+  </div>
+</div>
+
+<div class="box box-aval">
+  <strong>📌 Orientações para a Avaliação</strong>
+  Esta atividade é realizada individualmente no Tinkercad Circuits. Monte o circuito corretamente, insira o código fornecido, colete os dados pela tabela e responda às <strong>4 questões de análise</strong> com base nos dados obtidos da simulação. A organização do circuito, o preenchimento correto da tabela e a fundamentação das respostas são critérios de avaliação.
+</div>
+
+<section>
+  <h2>🎯 1. Objetivos de Aprendizagem</h2>
+  <div class="box box-obj">
+    <strong>Ao final desta avaliação, o aluno demonstrará capacidade de:</strong>
+    <ul>
+      <li>Compreender o princípio do sensor LM35 (saída analógica linear: 10 mV/°C).</li>
+      <li>Aplicar a cadeia completa: grandeza física → tensão → ADC → temperatura em °C.</li>
+      <li>Montar corretamente o circuito com Arduino, LCD 16×2 e LEDs no Tinkercad.</li>
+      <li>Identificar os limiares industriais TSH e TSHH e analisar o comportamento do sistema.</li>
+      <li>Extrair dados do Monitor Serial e utilizá-los para responder questões de análise crítica.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>📖 2. Fundamentos Teóricos</h2>
+
+  <h3>2.1 Sensor LM35 – Características</h3>
+  <p>O <strong>LM35</strong> (Texas Instruments) é um sensor de temperatura com saída analógica diretamente proporcional à temperatura em graus Celsius, sem necessidade de calibração externa.</p>
+  <div class="box box-info">
+    <strong>Especificações do LM35</strong>
+    Faixa: 0 °C a 150 °C &nbsp;|&nbsp; Sensibilidade: <strong>10 mV/°C</strong> &nbsp;|&nbsp; Saída: 0 V (0 °C) até 1,5 V (150 °C) &nbsp;|&nbsp; Alimentação: 4 a 30 V &nbsp;|&nbsp; Precisão: ±0,5 °C a 25 °C
+  </div>
+
+  <h3>2.2 Cadeia de Conversão Completa</h3>
+  <div class="formula">
+    <span class="comment">// PASSO 1 — Grandeza Física → Tensão (pelo sensor LM35)</span><br/>
+    <span class="hi">Vout</span> = Temperatura (°C) × 0,010 V/°C<br/>
+    <span class="comment">// Exemplo: 80 °C → Vout = 80 × 0,010 = 0,800 V</span><br/><br/>
+    <span class="comment">// PASSO 2 — Tensão → ADC (ADC de 10 bits, Vref = 5 V)</span><br/>
+    <span class="hi">ADC</span> = Vout × (1023 / 5,0)<br/>
+    <span class="comment">// Exemplo: 0,800 V → ADC = 0,800 × 204,6 = 163,7 ≈ 164</span><br/><br/>
+    <span class="comment">// PASSO 3 — ADC → Temperatura (no código Arduino)</span><br/>
+    <span class="hi">T (°C)</span> = ADC × (5,0 / 1023) / 0,010<br/>
+    <span class="hi">T (°C)</span> = ADC × 0,4888 &nbsp;&nbsp;<span class="comment">// constante de conversão simplificada</span>
+  </div>
+
+  <h3>2.3 Limiares de Alarme Industrial</h3>
+  <table>
+    <thead><tr><th>Tag</th><th>Descrição</th><th>Limiar</th><th>Ação do Sistema</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-ok">Normal</span></td><td>Temperatura de operação segura</td><td>T &lt; 80 °C</td><td>LED Verde aceso, LCD: "OK"</td></tr>
+      <tr><td><span class="badge badge-tsh">TSH</span></td><td>Temperature Switch High – Alarme</td><td>80 °C ≤ T &lt; 100 °C</td><td>LED Amarelo, LCD: "TSH!"</td></tr>
+      <tr><td><span class="badge badge-tshh">TSHH</span></td><td>Temperature Switch High-High – Intertravamento</td><td>T ≥ 100 °C</td><td>LED Vermelho, LCD: "TSHH!!!"</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box box-warn">
+    <strong>⚠ Simulação no Tinkercad</strong>
+    O LM35 <strong>não está disponível</strong> na biblioteca padrão do Tinkercad. Use um <strong>potenciômetro de 10 kΩ</strong> no lugar. O terminal central (wiper) vai ao A0; os extremos a GND e 5V. O potenciômetro vai de 0 V a 5 V, mas o LM35 real só chega a 1,5 V (150 °C). Gire até aproximadamente <strong>30% do curso</strong> para obter 150 °C. Acima disso, o código limita internamente a 150 °C.
+  </div>
+</section>
+
+<section>
+  <h2>🔧 3. Materiais Necessários (Tinkercad)</h2>
+  <table>
+    <thead><tr><th>Qtd.</th><th>Componente</th><th>Especificação / Função</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Arduino Uno R3</td><td>Microcontrolador ATmega328P, 5 V, ADC 10 bits.</td></tr>
+      <tr><td>1</td><td>Potenciômetro 10 kΩ</td><td><strong>Simula o sensor LM35.</strong> Terminal central → A0; extremos → GND e 5V.</td></tr>
+      <tr><td>1</td><td>Display LCD 16×2</td><td>HD44780 compatível, modo 4 bits. Busque "LCD 16 x 2" no Tinkercad (sem I2C).</td></tr>
+      <tr><td>1</td><td>LED Verde</td><td>Temperatura Normal (T &lt; 80 °C).</td></tr>
+      <tr><td>1</td><td>LED Amarelo</td><td>Alarme TSH (T ≥ 80 °C).</td></tr>
+      <tr><td>1</td><td>LED Vermelho</td><td>Intertravamento TSHH (T ≥ 100 °C).</td></tr>
+      <tr><td>3</td><td>Resistor 220 Ω</td><td>Limitador de corrente — um para cada LED.</td></tr>
+      <tr><td>1</td><td>Protoboard 830 pontos</td><td>Para montagem e barramentos de alimentação.</td></tr>
+      <tr><td>—</td><td>Cabos jumper</td><td>Vários.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>⚡ 4. Esquema de Ligações</h2>
+  <div class="pinagem-grid">
+    <table>
+      <thead><tr><th colspan="2">Potenciômetro (Simula LM35) → Arduino</th></tr></thead>
+      <tbody>
+        <tr><td>Terminal Esquerdo</td><td>GND</td></tr>
+        <tr><td>Central (Wiper)</td><td>A0 (sinal analógico)</td></tr>
+        <tr><td>Terminal Direito</td><td>5V</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th colspan="2">LEDs → Arduino (com 220 Ω em série ao GND)</th></tr></thead>
+      <tbody>
+        <tr><td>LED Verde (ânodo)</td><td>D6</td></tr>
+        <tr><td>LED Amarelo (ânodo)</td><td>D7</td></tr>
+        <tr><td>LED Vermelho (ânodo)</td><td>D8</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <table>
+    <thead><tr><th colspan="2">LCD 16×2 (modo 4 bits) → Arduino</th></tr></thead>
+    <tbody>
+      <tr><td>VSS (GND)</td><td>GND</td></tr>
+      <tr><td>VDD</td><td>5V</td></tr>
+      <tr><td>V0 (contraste)</td><td>GND direto <em>ou</em> wiper de potenciômetro 10 kΩ</td></tr>
+      <tr><td>RS</td><td>D12</td></tr>
+      <tr><td>RW</td><td>GND</td></tr>
+      <tr><td>E (Enable)</td><td>D11</td></tr>
+      <tr><td>D4</td><td>D5</td></tr>
+      <tr><td>D5</td><td>D4</td></tr>
+      <tr><td>D6</td><td>D3</td></tr>
+      <tr><td>D7</td><td>D2</td></tr>
+      <tr><td>A (backlight +)</td><td>5V com resistor 220 Ω</td></tr>
+      <tr><td>K (backlight −)</td><td>GND</td></tr>
+    </tbody>
+  </table>
+  <div class="box box-tip">
+    <strong>💡 Dica de Organização do Circuito</strong>
+    Use os barramentos da protoboard (linhas vermelha e azul) como trilhos de 5V e GND. Isso evita cruzamentos de fios e facilita a verificação da montagem antes de iniciar a simulação.
+  </div>
+</section>
+
+<section>
+  <h2>💻 5. Código Arduino – Completo e Comentado</h2>
+  <div class="box box-warn">
+    <strong>⚠ Instrução</strong>
+    No Tinkercad: clique em <strong>Código → Texto</strong>, apague todo o conteúdo e cole o código abaixo integralmente. Não modifique nenhuma linha.
+  </div>
+
+<pre><span class="kw">#include</span> &lt;LiquidCrystal.h&gt;
+
+<span class="cm">// ── Pinos ───────────────────────────────────────────────────</span>
+<span class="kw">const int</span> PIN_SENSOR   = <span class="nm">A0</span>;
+<span class="kw">const int</span> LED_VERDE    = <span class="nm">6</span>;
+<span class="kw">const int</span> LED_AMARELO  = <span class="nm">7</span>;
+<span class="kw">const int</span> LED_VERMELHO = <span class="nm">8</span>;
+
+<span class="cm">// LCD: RS, Enable, D4, D5, D6, D7</span>
+LiquidCrystal <span class="fn">lcd</span>(<span class="nm">12</span>, <span class="nm">11</span>, <span class="nm">5</span>, <span class="nm">4</span>, <span class="nm">3</span>, <span class="nm">2</span>);
+
+<span class="cm">// ── Constantes de processo ───────────────────────────────────</span>
+<span class="kw">const float</span> V_REF       = <span class="nm">5.0</span>;
+<span class="kw">const float</span> ADC_MAX     = <span class="nm">1023.0</span>;
+<span class="kw">const float</span> MV_POR_C    = <span class="nm">0.010</span>;   <span class="cm">// LM35: 10 mV/°C</span>
+<span class="kw">const float</span> TSH_LIMIAR  = <span class="nm">80.0</span>;
+<span class="kw">const float</span> TSHH_LIMIAR = <span class="nm">100.0</span>;
+
+<span class="kw">float</span> tensao_V    = <span class="nm">0.0</span>;
+<span class="kw">float</span> temp_C      = <span class="nm">0.0</span>;
+<span class="kw">int</span>   leitura_adc = <span class="nm">0</span>;
+
+<span class="kw">void</span> <span class="fn">desligarLEDs</span>() {
+  <span class="fn">digitalWrite</span>(LED_VERDE,    <span class="kw">LOW</span>);
+  <span class="fn">digitalWrite</span>(LED_AMARELO,  <span class="kw">LOW</span>);
+  <span class="fn">digitalWrite</span>(LED_VERMELHO, <span class="kw">LOW</span>);
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">pinMode</span>(LED_VERDE,    <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(LED_AMARELO,  <span class="kw">OUTPUT</span>);
+  <span class="fn">pinMode</span>(LED_VERMELHO, <span class="kw">OUTPUT</span>);
+  Serial.<span class="fn">begin</span>(<span class="nm">9600</span>);
+  lcd.<span class="fn">begin</span>(<span class="nm">16</span>, <span class="nm">2</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"Monit. Temp."</span>);
+  lcd.<span class="fn">setCursor</span>(<span class="nm">0</span>, <span class="nm">1</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"Iniciando..."</span>);
+  <span class="fn">delay</span>(<span class="nm">2000</span>);
+  lcd.<span class="fn">clear</span>();
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// 1. Leitura ADC (media de 5 amostras)</span>
+  <span class="kw">long</span> soma = <span class="nm">0</span>;
+  <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">5</span>; i++) {
+    soma += <span class="fn">analogRead</span>(PIN_SENSOR);
+    <span class="fn">delay</span>(<span class="nm">2</span>);
+  }
+  leitura_adc = soma / <span class="nm">5</span>;
+
+  <span class="cm">// 2. ADC -> Tensao (V)</span>
+  tensao_V = leitura_adc * (V_REF / ADC_MAX);
+
+  <span class="cm">// 3. Tensao -> Temperatura (LM35: T = Vout / 0.010)</span>
+  temp_C = tensao_V / MV_POR_C;
+  <span class="kw">if</span> (temp_C &lt; <span class="nm">0.0</span>)   temp_C = <span class="nm">0.0</span>;
+  <span class="kw">if</span> (temp_C &gt; <span class="nm">150.0</span>) temp_C = <span class="nm">150.0</span>;
+
+  <span class="cm">// 4. Logica de alarme</span>
+  <span class="fn">desligarLEDs</span>();
+  String status;
+  <span class="kw">if</span> (temp_C &gt;= TSHH_LIMIAR) {
+    <span class="fn">digitalWrite</span>(LED_VERMELHO, <span class="kw">HIGH</span>);
+    status = <span class="st">"TSHH!!!"</span>;
+  } <span class="kw">else if</span> (temp_C &gt;= TSH_LIMIAR) {
+    <span class="fn">digitalWrite</span>(LED_AMARELO, <span class="kw">HIGH</span>);
+    status = <span class="st">"TSH!   "</span>;
+  } <span class="kw">else</span> {
+    <span class="fn">digitalWrite</span>(LED_VERDE, <span class="kw">HIGH</span>);
+    status = <span class="st">"OK     "</span>;
+  }
+
+  <span class="cm">// 5. LCD</span>
+  lcd.<span class="fn">setCursor</span>(<span class="nm">0</span>, <span class="nm">0</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"Temp:"</span>);
+  lcd.<span class="fn">print</span>(temp_C, <span class="nm">1</span>);
+  lcd.<span class="fn">print</span>((<span class="kw">char</span>)<span class="nm">223</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"C   "</span>);
+
+  lcd.<span class="fn">setCursor</span>(<span class="nm">0</span>, <span class="nm">1</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"Status:"</span>);
+  lcd.<span class="fn">print</span>(status);
+
+  <span class="cm">// 6. Monitor Serial — USE ESTES DADOS PARA A TABELA</span>
+  Serial.<span class="fn">print</span>(<span class="st">"ADC="</span>);      Serial.<span class="fn">print</span>(leitura_adc);
+  Serial.<span class="fn">print</span>(<span class="st">" | Vout="</span>); Serial.<span class="fn">print</span>(tensao_V, <span class="nm">4</span>);
+  Serial.<span class="fn">print</span>(<span class="st">" V | Temp="</span>);Serial.<span class="fn">print</span>(temp_C, <span class="nm">1</span>);
+  Serial.<span class="fn">print</span>(<span class="st">" C | Status="</span>);
+  Serial.<span class="fn">println</span>(status);
+
+  <span class="fn">delay</span>(<span class="nm">500</span>);
+}
+</pre>
+</section>
+
+<section>
+  <h2>📋 6. Procedimento Experimental</h2>
+  <ol>
+    <li>Acesse o <strong>Tinkercad Circuits</strong> e crie um novo circuito. Nomeie com seu nome (ex: "Avaliação Temp – Seu Nome").</li>
+    <li>Adicione: <em>Arduino Uno, Potenciômetro 10 kΩ, LCD 16×2 paralelo, LED Verde, Amarelo, Vermelho e 3 Resistores 220 Ω</em>.</li>
+    <li>Realize todas as ligações conforme a <strong>Seção 4</strong>. Use os barramentos da protoboard para 5V e GND.</li>
+    <li>Em <strong>Código → Texto</strong>, apague o conteúdo padrão e cole o código da <strong>Seção 5</strong>.</li>
+    <li>Clique em <strong>▶ Iniciar Simulação</strong>. O LCD exibirá "Monit. Temp." por 2 segundos e depois as leituras.</li>
+    <li>Abra o <strong>Monitor Serial</strong> (ícone de terminal/lupa) para visualizar ADC, Vout e Temperatura.</li>
+    <li>Gire o potenciômetro para cada temperatura indicada na Tabela de Coleta e registre os dados do Monitor Serial.</li>
+    <li>Responda às 4 questões de análise com base nos dados coletados.</li>
+  </ol>
+  <div class="box box-tip">
+    <strong>💡 Monitor Serial no Tinkercad</strong>
+    Durante a simulação, um ícone de terminal aparece na parte inferior. Clique nele para ver as linhas de log: <em>ADC= | Vout= | Temp= | Status=</em>. Registre esses valores para preencher a tabela.
+  </div>
+</section>
+
+<section>
+  <h2>📊 7. Tabela de Coleta de Dados</h2>
+  <p>Ajuste o potenciômetro até que o LCD exiba aproximadamente a temperatura da coluna "T Esperada". Registre os valores do Monitor Serial.</p>
+  <table class="coleta-table">
+    <thead>
+      <tr>
+        <th>Ensaio</th><th>T Esperada<br/><small>(°C)</small></th>
+        <th>ADC Lido<br/><small>Monitor Serial</small></th>
+        <th>Vout<br/><small>(V) — Serial</small></th>
+        <th>T no LCD<br/><small>(°C)</small></th>
+        <th>T Manual<br/><small>(°C) — seu cálculo</small></th>
+        <th>Erro (%)</th>
+        <th>Status LED</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>0</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-ok">Verde</span></td></tr>
+      <tr><td>2</td><td>25</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-ok">Verde</span></td></tr>
+      <tr><td>3</td><td>50</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-ok">Verde</span></td></tr>
+      <tr><td>4</td><td>79</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-ok">Verde</span></td></tr>
+      <tr><td>5</td><td>80</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tsh">Amarelo</span></td></tr>
+      <tr><td>6</td><td>90</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tsh">Amarelo</span></td></tr>
+      <tr><td>7</td><td>99</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tsh">Amarelo</span></td></tr>
+      <tr><td>8</td><td>100</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tshh">Vermelho</span></td></tr>
+      <tr><td>9</td><td>125</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tshh">Vermelho</span></td></tr>
+      <tr><td>10</td><td>150</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td><td><span class="badge badge-tshh">Vermelho</span></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--muted);">* Erro (%) = |T_calculada − T_esperada| / T_esperada × 100 &nbsp;|&nbsp; T_manual: use a fórmula da Seção 2.2 aplicando o ADC lido.</p>
+</section>
+
+<section>
+  <h2>🧠 8. Questões de Avaliação</h2>
+
+  <div class="box box-aval">
+    <strong>📌 Instrução</strong>
+    Responda com base nos dados que você obteve da simulação. Questões de cálculo devem mostrar o desenvolvimento completo. Respostas sem fundamentação não serão consideradas.
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">1</span><span>Conversão ADC → Temperatura</span></div>
+    <p class="enunciado">
+      No ensaio 5 (T esperada = 80 °C), utilize o valor de ADC que você registrou na tabela e calcule manualmente a temperatura usando a fórmula da Seção 2.2. Compare o resultado com o valor exibido no LCD. Os valores coincidem? Se houver diferença, explique o motivo.
+    </p>
+    <span class="dica">Dica: T (°C) = ADC × (5,0 / 1023) / 0,010 — mostre todas as etapas do cálculo.</span>
+    <div class="resposta">Cálculo e resposta:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">2</span><span>Tensão e ADC no Limiar do Alarme TSH (80 °C)</span></div>
+    <p class="enunciado">
+      Calcule qual deve ser a tensão Vout (em V) e o valor ADC correspondente para que o alarme TSH seja ativado (T = 80 °C). Em seguida, confirme esses valores observando o Monitor Serial no momento em que o LED Amarelo acende durante a simulação.
+    </p>
+    <span class="dica">Dica: Calcule primeiro Vout = T × 0,010; depois ADC = Vout × (1023 / 5,0).</span>
+    <div class="resposta">Cálculo e confirmação com dados do Monitor Serial:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">3</span><span>Resolução do Instrumento</span></div>
+    <p class="enunciado">
+      O ADC do Arduino Uno tem resolução de 10 bits (0 a 1023) com referência de 5 V. Sabendo que o LM35 possui sensibilidade de 10 mV/°C, calcule a menor variação de temperatura que o sistema consegue detectar e exibir no LCD. Essa resolução é suficiente para uma aplicação industrial típica de monitoramento de temperatura? Justifique.
+    </p>
+    <span class="dica">Dica: Calcule a resolução de tensão em V (5 / 1023), depois converta para °C usando a sensibilidade do sensor.</span>
+    <div class="resposta">Cálculo e análise crítica:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">4</span><span>Análise de Falha — Segura ou Perigosa?</span></div>
+    <p class="enunciado">
+      Suponha que o cabo entre o sensor LM35 e o pino A0 seja cortado durante a operação, fazendo o pino A0 ir para 0 V. Com ADC ≈ 0, qual temperatura o sistema indicará? Qual LED será ativado? Sabendo que o processo real pode estar a 120 °C, esse comportamento representa uma <strong>falha segura (fail-safe)</strong> ou uma <strong>falha perigosa</strong>? Justifique e proponha uma melhoria simples no código para detectar essa condição.
+    </p>
+    <span class="dica">Dica: Analise o estado do sistema quando ADC = 0. Compare com o estado real do processo.</span>
+    <div class="resposta">Análise e proposta de melhoria:</div>
+  </div>
+</section>
+
+<section>
+  <h2>📝 9. Critérios de Avaliação</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Descrição</th><th>Pontuação</th></tr></thead>
+    <tbody>
+      <tr><td>Montagem do circuito</td><td>Pinagem correta, circuito organizado e funcional no Tinkercad</td><td>2,0 pts</td></tr>
+      <tr><td>Tabela de Coleta</td><td>10 ensaios preenchidos com dados do Monitor Serial + cálculo manual</td><td>2,0 pts</td></tr>
+      <tr><td>Questão 1</td><td>Cálculo correto com desenvolvimento e comparação com o LCD</td><td>1,5 pts</td></tr>
+      <tr><td>Questão 2</td><td>Cálculo de Vout e ADC para TSH + confirmação via Monitor Serial</td><td>1,5 pts</td></tr>
+      <tr><td>Questão 3</td><td>Cálculo da resolução em °C e análise crítica fundamentada</td><td>1,5 pts</td></tr>
+      <tr><td>Questão 4</td><td>Análise de falha (segura/perigosa) com justificativa e proposta de melhoria</td><td>1,5 pts</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--muted);margin-top:8px;">Total: 10,0 pontos. Entregue pelo Moodle no formato indicado pelo professor.</p>
+</section>
+
+<footer>
+  Instrumentação Industrial &nbsp;·&nbsp; Avaliação Prática – Temperatura &nbsp;·&nbsp; LM35 + Arduino + Tinkercad &nbsp;·&nbsp; 2026
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <em>Imprimir: Ctrl + P → Salvar como PDF</em>
+</footer>
+
+</body>
+</html>
